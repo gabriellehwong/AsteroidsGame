@@ -2,6 +2,7 @@
 Spaceship myShip;
 Star[] stars;
 ArrayList<Asteroid> asteroids;
+ArrayList<Bullet> bullets;
 public void setup() 
 {
   //your code here
@@ -26,6 +27,9 @@ public void setup()
   {
     asteroids.add(new Asteroid());
   }
+
+  // Create empty bullet list
+  bullets = new ArrayList<Bullet>();
 }
 public void draw() 
 {
@@ -42,12 +46,11 @@ public void draw()
   myShip.move();
   myShip.show();
 
-  // Move, display, and check asteroids
+  // Check spaceship collisions with asteroids
   for (int i = asteroids.size() - 1; i >= 0; i--)
   {
     Asteroid a = asteroids.get(i);
 
-    // Check collision with spaceship
     float distance = dist(
       (float)myShip.myCenterX,
       (float)myShip.myCenterY,
@@ -57,15 +60,56 @@ public void draw()
 
     if (distance < 20)
     {
-      // Remove asteroid if hit
       asteroids.remove(i);
     }
-    else
+  }
+
+  // Move bullets and check bullet collisions
+  for (int i = bullets.size() - 1; i >= 0; i--)
+  {
+    Bullet b = bullets.get(i);
+
+    b.move();
+
+    boolean hit = false;
+
+    // Check each asteroid
+    for (int j = asteroids.size() - 1; j >= 0; j--)
     {
-      // Move and display asteroid
-      a.move();
-      a.show();
+      Asteroid a = asteroids.get(j);
+
+      float distance = dist(
+        (float)b.myCenterX,
+        (float)b.myCenterY,
+        (float)a.getMyCenterX(),
+        (float)a.getMyCenterY()
+      );
+
+      if (distance < 18)
+      {
+        // Remove asteroid and bullet
+        asteroids.remove(j);
+        bullets.remove(i);
+
+        hit = true;
+
+        // Stop checking this bullet
+        break;
+      }
     }
+
+    // Display bullet if it did not hit anything
+    if (!hit)
+    {
+      b.show();
+    }
+  }
+
+  // Move and display remaining asteroids
+  for (int i = 0; i < asteroids.size(); i++)
+  {
+    asteroids.get(i).move();
+    asteroids.get(i).show();
   }
 }
 
@@ -90,6 +134,12 @@ public void keyPressed()
   if (key == ' ')
   {
     myShip.hyperspace();
+  }
+
+  // Shoot bullets
+  if (key == 'z' || key == 'Z')
+  {
+    bullets.add(new Bullet(myShip));
   }
 }
 
